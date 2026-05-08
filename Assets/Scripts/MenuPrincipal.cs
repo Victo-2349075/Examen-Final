@@ -9,6 +9,18 @@ public class MenuPrincipal : MonoBehaviour
 
     void Start()
     {
+        if (GestionnaireJeu.Instance == null)
+        {
+            GameObject go = new GameObject("GestionnaireJeu");
+            go.AddComponent<GestionnaireJeu>();
+        }
+
+        if (boutonCommencer == null)
+        {
+            Debug.LogError("MenuPrincipal: boutonCommencer n'est pas assigné.");
+            return;
+        }
+
         // Abonne le bouton à la méthode DemarrerPartie
         boutonCommencer.onClick.AddListener(OnClicCommencer);
     }
@@ -20,6 +32,7 @@ public class MenuPrincipal : MonoBehaviour
 
     void OnDestroy()
     {
-        boutonCommencer.onClick.RemoveAllListeners();
+        if (boutonCommencer != null)
+            boutonCommencer.onClick.RemoveListener(OnClicCommencer);
     }
 }

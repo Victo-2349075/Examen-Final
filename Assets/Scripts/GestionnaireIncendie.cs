@@ -25,8 +25,15 @@ public class GestionnaireIncendie : MonoBehaviour
     {
         yield return new WaitForSeconds(delaiApparition);
 
+        if (prefabFeu == null || pointsFeu == null || pointsFeu.Length == 0)
+        {
+            Debug.LogError("GestionnaireIncendie: prefabFeu ou pointsFeu manquants.");
+            yield break;
+        }
+
         // Enregistre le nombre total de feux dans le gestionnaire
-        GestionnaireJeu.Instance.feuxTotal = pointsFeu.Length;
+        if (GestionnaireJeu.Instance != null)
+            GestionnaireJeu.Instance.feuxTotal = pointsFeu.Length;
 
         foreach (Transform point in pointsFeu)
         {
@@ -39,6 +46,7 @@ public class GestionnaireIncendie : MonoBehaviour
     public void NotifierFeuEteint(GameObject feu)
     {
         feuxActifs.Remove(feu);
-        GestionnaireJeu.Instance.FeuEteint();
+        if (GestionnaireJeu.Instance != null)
+            GestionnaireJeu.Instance.FeuEteint();
     }
 }
