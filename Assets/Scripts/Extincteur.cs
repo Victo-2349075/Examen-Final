@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR;
+using System.Collections.Generic;
 
 // Gère la saisie et l'utilisation de l'extincteur sur les feux
 public class Extincteur : MonoBehaviour
@@ -12,10 +14,18 @@ public class Extincteur : MonoBehaviour
     [SerializeField] private bool estSaisi = false;
 
     private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable interactable;
+    private readonly List<InputDevice> devicesMain = new List<InputDevice>();
+    private readonly List<InputDevice> devicesSecondaire = new List<InputDevice>();
 
     void Awake()
     {
         interactable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+        if (interactable == null)
+        {
+            Debug.LogError("Extincteur: XRGrabInteractable manquant.");
+            enabled = false;
+            return;
+        }
 
         // Abonne les événements de saisie et relâchement
         interactable.selectEntered.AddListener(OnSaisi);
@@ -41,22 +51,34 @@ public class Extincteur : MonoBehaviour
         if (!estSaisi) return;
 
         // Gâchette droite ou gauche pour activer le jet
-        bool gachettePressee = false;
-
-        var controllers = FindObjectsOfType<ActionBasedController>();
-        foreach (var ctrl in controllers)
-        {
-            if (ctrl.activateAction.action.ReadValue<float>() > 0.1f)
-            {
-                gachettePressee = true;
-                break;
-            }
-        }
+        bool gachettePressee = TriggerPressee();
 
         if (gachettePressee)
             ActiverJet();
         else
             DesactiverJet();
+    }
+
+    private bool TriggerPressee()
+    {
+        devicesMain.Clear();
+        devicesSecondaire.Clear();
+
+        InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.HeldInHand | InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Left, devicesMain);
+        InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.HeldInHand | InputDeviceCharacteristics.Controller | InputDeviceCharacteristics.Right, devicesSecondaire);
+
+        return LireTrigger(devicesMain) || LireTrigger(devicesSecondaire);
+    }
+
+    private bool LireTrigger(List<InputDevice> devices)
+    {
+        foreach (InputDevice device in devices)
+        {
+            if (device.TryGetFeatureValue(CommonUsages.triggerButton, out bool pressed) && pressed)
+                return true;
+        }
+
+        return false;
     }
 
     private void ActiverJet()
@@ -74,7 +96,7 @@ public class Extincteur : MonoBehaviour
     }
 
     // Détecte le contact avec un feu via la ZoneExtinction
-    private void OnTriggerEnter(Collider autre)
+    private void OnTriggerStay(Collider autre)
     {
         if (!zoneExtinction.activeSelf) return;
 

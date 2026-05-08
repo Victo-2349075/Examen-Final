@@ -22,6 +22,7 @@ public class GestionnaireAudio : MonoBehaviour
             return;
         }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     void Start()
@@ -50,12 +51,14 @@ public class GestionnaireAudio : MonoBehaviour
 
     public void ArreterAlarme()
     {
-        sourceAlarme.Stop();
+        if (sourceAlarme != null)
+            sourceAlarme.Stop();
     }
 
     // Appelé par le script Feu quand un feu est éteint
     public void JouerSonExtinction()
     {
-        sourceAmbiance.PlayOneShot(clipExtinction);
+        if (sourceAmbiance != null && clipExtinction != null)
+            sourceAmbiance.PlayOneShot(clipExtinction);
     }
 }

@@ -28,6 +28,9 @@ public class Feu : MonoBehaviour
 
     private IEnumerator Eteindre()
     {
+        if (lumiereFeu == null)
+            yield break;
+
         float tempsDepart = Time.time;
         float intensiteDepart = lumiereFeu.intensity;
 
@@ -42,9 +45,11 @@ public class Feu : MonoBehaviour
         if (GestionnaireAudio.Instance != null)
             GestionnaireAudio.Instance.JouerSonExtinction();
 
-        effetFeu.SetActive(false);
+        if (effetFeu != null)
+            effetFeu.SetActive(false);
         lumiereFeu.gameObject.SetActive(false);
-        gestionnaireIncendie.NotifierFeuEteint(gameObject);
+        if (gestionnaireIncendie != null)
+            gestionnaireIncendie.NotifierFeuEteint(gameObject);
 
         Destroy(gameObject, 0.5f);
     }

@@ -12,6 +12,15 @@ public class GestionnaireJeu : MonoBehaviour
     public float tempsEcoule = 0f;
     public bool partieEnCours = false;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void InitialiserSingleton()
+    {
+        if (Instance != null) return;
+
+        GameObject go = new GameObject("GestionnaireJeu");
+        go.AddComponent<GestionnaireJeu>();
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)

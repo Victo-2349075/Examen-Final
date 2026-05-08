@@ -11,6 +11,12 @@ public class GameOver : MonoBehaviour
 
     void Start()
     {
+        if (boutonRecommencer == null || texteTemps == null)
+        {
+            Debug.LogError("GameOver: Références UI manquantes.");
+            return;
+        }
+
         AfficherTemps();
         boutonRecommencer.onClick.AddListener(OnClicRecommencer);
     }
@@ -29,7 +35,8 @@ public class GameOver : MonoBehaviour
 
     private void OnClicRecommencer()
     {
-        GestionnaireJeu.Instance.Recommencer();
+        if (GestionnaireJeu.Instance != null)
+            GestionnaireJeu.Instance.Recommencer();
     }
 
     void OnDestroy()
